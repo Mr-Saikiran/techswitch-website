@@ -11,7 +11,7 @@ const dest = join(root, 'public', 'splits');
 
 await rm(dest, { recursive: true, force: true });
 await mkdir(dest, { recursive: true });
-for (const part of ['css', 'js']) await cp(join(src, part), join(dest, part), { recursive: true });
+for (const part of ['css', 'js', 'img']) await cp(join(src, part), join(dest, part), { recursive: true });
 
 const html = await readFile(join(src, 'index.html'), 'utf8');
 if (!html.includes('</body>')) throw new Error(`${src}/index.html has no </body>`);
