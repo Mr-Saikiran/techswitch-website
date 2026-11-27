@@ -177,79 +177,6 @@
     <!-- posts:end -->
   </section>
 
-  <section class="container case" id="upihub" aria-labelledby="upihub-title">
-    <div class="case__well">
-      <div class="case__text">
-        <img class="case__icon" src="/img/upihub-icon.png" width="64" height="64" alt="UPI Hub app icon">
-        <h2 id="upihub-title">one scanner for every upi app</h2>
-        <p>Scan a QR, pick the app that pays, enter your PIN there. UPI Hub never touches the money.</p>
-        <dl class="facts">
-          <div><dt>permissions</dt><dd>The camera, nothing else</dd></div>
-          <div><dt>pays from</dt><dd>A live QR, a screenshot, a UPI ID or a upi:// link</dd></div>
-          <div><dt>runs on</dt><dd>Android 7.0 and newer; iPhone preview on iOS 16 and newer. No server</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn btn--primary" href="https://github.com/Mr-Saikiran/upihub/releases/download/v0.4.0/techswitch-upihub-0.4.0.apk">download apk</a>
-          <a class="btn btn--secondary" href="https://github.com/Mr-Saikiran/upihub/releases/download/v0.4.0/techswitch-upihub-0.4.0-ios-unsigned.ipa">download ipa</a>
-          <a class="link" href="/upihub/">demo and install notes</a>
-        </div>
-      </div>
-      <div class="case__stage" data-switch>
-        <div class="seg" role="tablist" aria-label="A payment in UPI Hub">
-          <button role="tab" id="t-scan" aria-controls="p-scan" aria-selected="true">scan</button>
-          <button role="tab" id="t-pick" aria-controls="p-pick" aria-selected="false" tabindex="-1">pick</button>
-          <button role="tab" id="t-pay" aria-controls="p-pay" aria-selected="false" tabindex="-1">pay</button>
-          <button role="tab" id="t-list" aria-controls="p-list" aria-selected="false" tabindex="-1">your list</button>
-        </div>
-        <div class="screens">
-          <figure class="screen screen--scan" role="tabpanel" id="p-scan" aria-labelledby="t-scan" data-slot="upihub-scan" data-alt="UPI Hub scanner screen">
-            <div class="screen__top"><span>upi hub</span><span class="screen__note">scan and pay</span></div>
-            <div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i><span>point at any upi qr</span></div>
-            <div class="chips"><span class="chip">flashlight</span><span class="chip">from screenshot</span><span class="chip">upi id</span></div>
-          </figure>
-          <figure class="screen" role="tabpanel" id="p-pick" aria-labelledby="t-pick" data-slot="upihub-pick" data-alt="UPI Hub app chooser">
-            <img src="/img/upihub-chooser.png" width="923" height="2000" alt="UPI Hub asking you to choose your default UPI app from Kiwi, Paytm, CRED, Google Pay, PhonePe or another UPI app" decoding="async">
-            <div class="screen__top"><span>choose an app</span><span class="screen__note">sample</span></div>
-            <div>
-              <div class="payee"><span class="screen__note">paying example store</span><b>&#8377;240</b></div>
-              <ul class="apps">
-                <li aria-current="true">Google Pay <span>default</span></li>
-                <li>PhonePe</li>
-                <li>Paytm</li>
-                <li>BHIM</li>
-                <li>CRED</li>
-              </ul>
-            </div>
-            <span class="screen__bar">pay with google pay</span>
-          </figure>
-          <figure class="screen" role="tabpanel" id="p-pay" aria-labelledby="t-pay" data-slot="upihub-pay" data-alt="UPI Hub handing the payment to the chosen app">
-            <div class="screen__top"><span>handing over</span><span class="screen__note">sample</span></div>
-            <div class="handoff">
-              <b>google pay opens with the payment filled in</b>
-              <p>You enter your UPI PIN there. The QR goes across unchanged, so merchant fields and signatures stay valid.</p>
-            </div>
-            <span class="screen__note">the result comes back to the app that asked</span>
-          </figure>
-          <figure class="screen" role="tabpanel" id="p-list" aria-labelledby="t-list" data-slot="upihub-list" data-alt="UPI Hub payment apps settings">
-            <img src="/img/upihub-settings.png" width="923" height="2000" alt="UPI Hub Payment apps screen: drag to reorder, switch an app off to remove it from the payment list" decoding="async">
-            <div class="screen__top"><span>payment apps</span><span class="screen__note">settings</span></div>
-            <div>
-              <p class="screen__note">Drag to reorder. Switch an app off to hide it.</p>
-              <ul class="apps">
-                <li>PhonePe <span>shown</span></li>
-                <li>CRED <span>shown</span></li>
-                <li>Google Pay <span>shown</span></li>
-                <li aria-current="true">Kiwi <span>default</span></li>
-                <li>Paytm <span>shown</span></li>
-              </ul>
-            </div>
-            <span class="screen__note">your order is the order in the chooser</span>
-          </figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="container section" id="services" aria-labelledby="services-title">
     <div class="head">
       <h2 id="services-title">models, platforms, clouds, pipelines</h2>
@@ -363,28 +290,6 @@
   addEventListener('resize', sync);
   sync();
 })();
-</script>
-<script>
-document.querySelectorAll('[data-switch]').forEach((root) => {
-  const tabs = [...root.querySelectorAll('[role="tab"]')];
-  const show = (tab, focus) => {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    });
-    if (focus) tab.focus();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length], true); }
-    });
-  });
-  show(tabs[0]);
-});
 </script>
 <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
