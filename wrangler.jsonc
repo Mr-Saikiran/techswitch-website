@@ -1,12 +1,16 @@
-// A static-assets-only Worker: no code runs, Cloudflare serves public/ and applies public/_redirects.
+// A static-assets Worker: Cloudflare serves public/ and applies public/_redirects. src/worker.js runs
+// only for /finadvizor/api/* (the statement-link fetcher); every other request goes straight to the assets.
 //   npm run deploy:preview   → techswitch.<account>.workers.dev, touches nothing on techswitch.in
 //   npm run deploy           → the production Worker on techswitch.in (after the Hashnode DNS record is gone)
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "techswitch",
   "compatibility_date": "2026-10-01",
+  "main": "src/worker.js",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/finadvizor/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },

@@ -1,6 +1,7 @@
 // The six prompts, as written in the original carousel, filled in with the user's data.
 import { money, getCurrency } from './format.js';
 import { GOALS } from './engines/savings.js';
+import { withStatement } from './engines/statement.js';
 
 const or = (v, placeholder) => (v === undefined || v === null || String(v).trim() === '' ? placeholder : v);
 const amt = (v, placeholder = '[amount]') => (+v > 0 ? money(+v) : placeholder);
@@ -37,7 +38,8 @@ For each strategy, calculate: repayment order, recommended monthly payment, esti
 Finish with a clear monthly plan and a tracking table.`;
 }
 
-export function spendingPrompt(s) {
+export function spendingPrompt(input) {
+  const s = withStatement(input);
   const lines = (s.expenses || []).filter((e) => e.name || +e.amount).map((e) => `${or(e.name, 'Expense')}: ${amt(e.amount)}${e.freq && e.freq !== 'monthly' ? ` ${e.freq}` : ' monthly'}`);
   return `Act as a personal spending auditor. I want to identify hidden spending leaks in my monthly budget.
 

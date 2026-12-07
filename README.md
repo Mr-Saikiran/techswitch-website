@@ -123,3 +123,7 @@ Without them the workflow only builds and warns. Deploying by hand with
 ## Work banners
 
 The work slider on the home page uses `public/img/work-*.png`, screenshots of the live apps at 1440 × 900. Equity has a typographic banner in a `data-slot` until its app is back up on Render and a screenshot can replace it.
+
+## FinAdvizor statement fetcher
+
+`src/worker.js` runs only for `/finadvizor/api/*` (`run_worker_first` in `wrangler.jsonc`); every other request is served straight from `public/`. `GET /finadvizor/api/fetch?url=<https link>` downloads a PDF or CSV statement that the browser cannot read itself because its host sends no CORS headers (for example Axio/Walnut report links). It accepts https only, refuses IP literals and local names, follows at most 4 redirects, returns only PDF or text up to 20 MB, and logs or stores nothing. CORS headers are sent only to the FinAdvizor phone apps' origins, so other websites cannot read through it.

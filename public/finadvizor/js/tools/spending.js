@@ -1,6 +1,10 @@
 import { el, field, moneyInput, numberInput, rowsEditor, card, stat, levelBadge, toast } from '../ui.js';
 import { money, pct } from '../format.js';
 import { analyze, parseExpenses, CATEGORIES } from '../engines/spending.js';
+import { withStatement } from '../engines/statement.js';
+import { importPanel, statementNote } from './statement-ui.js';
+
+let rebuildForm = () => {};
 
 const FREQS = [['monthly', 'Monthly'], ['weekly', 'Weekly'], ['daily', 'Daily'], ['quarterly', 'Quarterly'], ['yearly', 'Yearly']];
 const CAT_OPTIONS = [['', 'Auto'], ...Object.entries(CATEGORIES).map(([k, c]) => [k, c.label])];
@@ -34,15 +38,17 @@ export default {
       { name: 'Health insurance', amount: 24000, freq: 'yearly' },
     ],
   }),
-  blank: () => ({ income: 0, household: 1, expenses: [blankExpense()] }),
+  blank: () => ({ income: 0, household: 1, expenses: [blankExpense()], statement: null }),
 
   form(s, set, rebuild) {
+    rebuildForm = rebuild;
     const paste = el('textarea', { rows: 4, placeholder: 'Netflix 649\nCoffee 150 daily\nSwiggy 6,000\nCar insurance 18000 yearly' });
     return el('div', { class: 'form' }, [
       el('div', { class: 'grid-2' }, [
         field('Monthly income (after tax)', moneyInput(s.income, (n) => set({ income: n }))),
         field('Household size', numberInput(s.household, (v) => set({ household: v }), { min: 1, step: 1 }), 'People sharing the budget'),
       ]),
+      importPanel(s, set, rebuild),
       el('details', { class: 'paste' }, [
         el('summary', {}, 'Paste a list of expenses'),
         field('One expense per line. Add “daily”, “weekly” or “yearly” where it applies.', paste),
@@ -58,7 +64,7 @@ export default {
         ]),
       ]),
       el('div', { class: 'field' }, [
-        el('span', { class: 'label' }, 'Expenses'),
+        el('span', { class: 'label' }, s.statement?.txns?.length ? 'More expenses (not in the statement)' : 'Expenses'),
         rowsEditor({
           caption: 'Expenses',
           columns: [
@@ -76,10 +82,12 @@ export default {
     ]);
   },
 
-  results(s) {
-    const r = analyze(s);
-    if (r.empty) return el('p', { class: 'empty' }, 'Add your expenses (or paste a list) to find the leaks.');
+  results(s, set) {
+    const r = analyze(withStatement(s));
+    if (r.empty) return el('p', { class: 'empty' }, 'Add your expenses, paste a list, or import a statement to find the leaks.');
     const nodes = [];
+    const note = statementNote(s.statement, set, () => rebuildForm());
+    if (note) nodes.push(note);
     nodes.push(el('div', { class: 'stats' }, [
       stat('Monthly spending', money(r.total), r.income ? `${pct(r.total / r.income)} of income` : null),
       stat('Leaks found', String(r.leaks.length), r.leaks.length ? `${r.leaks.filter((l) => l.priority === 3).length} high priority` : null),
