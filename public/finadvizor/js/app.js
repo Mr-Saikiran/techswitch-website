@@ -4,6 +4,7 @@ import * as store from './store.js';
 import { PROMPTS } from './prompts.js';
 import { render as renderMarkdown } from './markdown.js';
 import { ask, MODELS, EFFORTS } from './ai.js';
+import { initNative, setBarStyle } from './native.js';
 import income from './tools/income.js';
 import debt from './tools/debt.js';
 import spending from './tools/spending.js';
@@ -18,6 +19,7 @@ const nav = document.getElementById('tool-nav');
 let current = null; // aborts a running Claude request when leaving a page
 
 setCurrency(store.settings().currency);
+initNative();
 
 // ---------- theme ----------
 // Light and dark share techswitch.in's "mode" setting; dark cyan is FinAdvizor's own (stored as a dark mode too).
@@ -48,6 +50,7 @@ function applyTheme(theme) {
   themeBtn.setAttribute('aria-label', `Theme: ${theme === 'system' ? (dark ? 'dark' : 'light') : Object.fromEntries(THEMES)[theme]}. Switch to ${label}`);
   themeBtn.title = `Switch to ${label.toLowerCase()}`;
   themeBtn.dataset.theme = theme;
+  setBarStyle(dark);
 }
 // The button cycles light → dark → dark cyan → light.
 const nextTheme = (theme, dark) => (theme === 'cyan' ? 'light' : theme === 'dark' || (theme === 'system' && dark) ? 'cyan' : 'dark');

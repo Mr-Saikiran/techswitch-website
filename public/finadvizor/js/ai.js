@@ -1,5 +1,5 @@
 // Calls Claude straight from the browser with the visitor's own API key.
-// The SDK (js/vendor/anthropic-sdk.mjs) is loaded only when someone runs an analysis.
+// The SDK (js/vendor/anthropic-sdk.js) is loaded only when someone runs an analysis.
 import { systemPrompt } from './prompts.js';
 
 export const MODELS = [
@@ -13,7 +13,7 @@ export const EFFORTS = ['low', 'medium', 'high'];
 const FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-sonnet-5-5']);
 
 let sdkPromise = null;
-const loadSdk = () => (sdkPromise ??= import('./vendor/anthropic-sdk.mjs'));
+const loadSdk = () => (sdkPromise ??= import('./vendor/anthropic-sdk.js'));
 
 /**
  * Streams Claude's answer for `prompt`. Calls onText(fullTextSoFar) as text arrives.

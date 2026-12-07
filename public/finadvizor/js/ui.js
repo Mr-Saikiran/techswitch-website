@@ -1,5 +1,6 @@
 // DOM helpers and form controls shared by the tools.
 import { num, money } from './format.js';
+import { shareFile } from './native.js';
 
 export function el(tag, attrs = {}, children = []) {
   const n = document.createElement(tag);
@@ -146,7 +147,9 @@ export async function copyText(text, message = 'Copied') {
   toast(message);
 }
 
-export function download(filename, text, type = 'text/plain') {
+// In the phone apps a web view cannot save a blob link, so the file goes to the share sheet.
+export async function download(filename, text, type = 'text/plain') {
+  try { if (await shareFile(filename, text)) return; } catch { toast('Could not save the file'); return; }
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: filename });
   document.body.append(a);
   a.click();
