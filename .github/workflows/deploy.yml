@@ -45,13 +45,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy
-      - name: Check the live UPI Hub page
+      - name: Check the live UPI Hub and FinAdvizor pages
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          for i in 1 2 3 4 5 6; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://techswitch.in/upihub/ || true)
-            [ "$code" = 200 ] && { echo "https://techswitch.in/upihub/ is live"; exit 0; }
-            sleep 10
+          for page in upihub finadvizor; do
+            ok=
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://techswitch.in/$page/" || true)
+              [ "$code" = 200 ] && { echo "https://techswitch.in/$page/ is live"; ok=1; break; }
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "::error::https://techswitch.in/$page/ returned $code after deploy"; exit 1; }
           done
-          echo "::error::https://techswitch.in/upihub/ returned $code after deploy"
-          exit 1

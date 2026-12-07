@@ -8,7 +8,8 @@
     "dev": "node scripts/serve.mjs 8788",
     "deploy:preview": "npm run build && wrangler deploy",
     "deploy": "npm run build && wrangler deploy --env production",
-    "sync:splits": "node scripts/sync-splits.mjs"
+    "sync:splits": "node scripts/sync-splits.mjs",
+    "sync:finadvizor": "node scripts/sync-finadvizor.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
