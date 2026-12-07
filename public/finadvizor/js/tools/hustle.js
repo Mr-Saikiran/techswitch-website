@@ -1,13 +1,8 @@
 import { el, field, moneyInput, numberInput, textInput, card, stat } from '../ui.js';
 import { money } from '../format.js';
 import { analyze, CRITERIA } from '../engines/sidehustle.js';
-import { getTool } from '../store.js';
 
 // Start-up costs are compared with your budget as a share of monthly income, taken from the other tools if you filled them in.
-function knownIncome() {
-  const sources = getTool('income')?.sources || [];
-  return +getTool('savings')?.income || +getTool('spending')?.income || sources.reduce((t, x) => t + (+x.monthly || 0), 0) || 0;
-}
 
 export default {
   id: 'hustle',
@@ -45,7 +40,7 @@ export default {
   },
 
   results(s, set) {
-    const r = analyze(s, knownIncome());
+    const r = analyze(s, s._facts?.income || 0);
     if (r.empty) return el('p', { class: 'empty' }, 'Add your skills or at least one idea to build the matrix.');
     const nodes = [];
     nodes.push(el('div', { class: 'stats' }, [

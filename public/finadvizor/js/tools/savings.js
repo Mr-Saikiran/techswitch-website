@@ -3,6 +3,12 @@ import { money, pct, duration, monthLabel, getCurrency } from '../format.js';
 import { analyze, GOALS } from '../engines/savings.js';
 import { lineChart } from '../chart.js';
 
+// Fixed and variable spending come from Your data until typed over; the hint says which, with a way back.
+function derivedHint(s, key, plain, set, rebuild) {
+  if (s._derived?.[key]) return s._facts?.spending ? `From your spending: ${key === 'fixed' ? 'housing, EMIs, bills, insurance, family' : 'everything else'}` : plain;
+  return el('span', {}, [`${plain}. `, el('button', { type: 'button', class: 'linklike', onclick: () => { set({ [key]: null }); rebuild(); } }, 'Use my spending figure')]);
+}
+
 export default {
   id: 'savings',
   n: 5,
@@ -12,12 +18,11 @@ export default {
   example: () => ({ income: 110000, fixed: 52000, variable: 18000, current: 60000, goal: 'home', goalAmount: 800000, stability: 'stable', annualReturn: 6.5 }),
   blank: () => ({ income: 0, fixed: 0, variable: 0, current: 0, goal: 'emergency', goalAmount: 0, stability: 'stable', annualReturn: 6 }),
 
-  form(s, set) {
+  form(s, set, rebuild) {
     return el('div', { class: 'form' }, [
       el('div', { class: 'grid-2' }, [
-        field('Monthly net income', moneyInput(s.income, (n) => set({ income: n })), 'After tax, what lands in your account'),
-        field('Fixed expenses per month', moneyInput(s.fixed, (n) => set({ fixed: n })), 'Rent, EMIs, bills, insurance, school fees'),
-        field('Variable expenses per month (optional)', moneyInput(s.variable, (n) => set({ variable: n })), 'Food, transport, shopping, fun'),
+        field('Fixed expenses per month', moneyInput(s.fixed, (n) => set({ fixed: n })), derivedHint(s, 'fixed', 'Rent, EMIs, bills, insurance, school fees', set, rebuild)),
+        field('Variable expenses per month', moneyInput(s.variable, (n) => set({ variable: n })), derivedHint(s, 'variable', 'Food, transport, shopping, fun', set, rebuild)),
         field('Current savings', moneyInput(s.current, (n) => set({ current: n }))),
         field('Main goal', select(s.goal, Object.entries(GOALS), (v) => set({ goal: v }))),
         field('Goal amount (optional)', moneyInput(s.goalAmount, (n) => set({ goalAmount: n })), 'For travel, a home down payment, investing or debt'),

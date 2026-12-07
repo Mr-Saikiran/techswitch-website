@@ -24,7 +24,7 @@ export default {
         field('Your position', textInput(s.role, (v) => set({ role: v }), { placeholder: 'Product Manager' })),
         field('Company or industry', textInput(s.company, (v) => set({ company: v }), { placeholder: 'SaaS, banking, Acme Corp…' })),
         field('Years of experience', numberInput(s.years, (v) => set({ years: v }), { min: 0, step: 1 })),
-        field('Current salary or offer (per year)', moneyInput(s.current, (n) => set({ current: n }))),
+        field('Current salary or offer (per year)', moneyInput(s.current, (n) => set({ current: n })), s._derived?.current ? 'Estimated from the salary credits in your data (take-home × 12). Type your gross pay or CTC if you know it.' : null),
         field('Target salary (per year)', moneyInput(s.target, (n) => set({ target: n }))),
       ]),
       field('Your key results (optional, one per line)', textInput(s.wins, (v) => set({ wins: v }), { multiline: true, rows: 4, placeholder: 'grew sign-ups 35% in six months\nshipped the billing revamp a month early' }), 'Numbers make the argument. These are written into the scripts.'),

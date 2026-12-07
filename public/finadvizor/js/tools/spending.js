@@ -40,7 +40,8 @@ export default {
   }),
   blank: () => ({ income: 0, household: 1, expenses: [blankExpense()], statement: null }),
 
-  form(s, set, rebuild) {
+  // The spending inputs are everyone's data, so they live on the Your data page (app.js shows this form there).
+  dataForm(s, set, rebuild) {
     rebuildForm = rebuild;
     const paste = el('textarea', { rows: 4, placeholder: 'Netflix 649\nCoffee 150 daily\nSwiggy 6,000\nCar insurance 18000 yearly' });
     return el('div', { class: 'form' }, [

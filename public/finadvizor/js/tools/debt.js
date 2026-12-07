@@ -27,6 +27,7 @@ export default {
     return el('div', { class: 'form' }, [
       el('div', { class: 'field' }, [
         el('span', { class: 'label' }, 'Your debts'),
+        s._derived?.debts ? el('p', { class: 'callout small' }, [el('strong', {}, `Found ${s.debts.length} loan${s.debts.length > 1 ? 's' : ''} in your spending`), ` (${money(s.debts.reduce((t, d) => t + (+d.min || 0), 0))}/mo in EMIs). Add each one’s outstanding balance and interest rate to compare payoff plans.`]) : null,
         rowsEditor({
           caption: 'Debts',
           columns: [

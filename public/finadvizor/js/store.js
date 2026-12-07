@@ -25,6 +25,15 @@ export function saveTool(id, data) {
   persist();
 }
 
+// One shared money profile that every module reads (see profile.js). Older versions saved each tool
+// separately under state.tools; profile.js folds those in the first time.
+export const getProfile = () => state.profile;
+export const legacyTools = () => state.tools || {};
+export function saveProfile(data) {
+  state.profile = data;
+  persist();
+}
+
 export const getAnswer = (id) => state.answers?.[id];
 export function saveAnswer(id, answer) {
   (state.answers ??= {})[id] = answer;
@@ -44,12 +53,12 @@ export function setApiKey(key, remember) {
 }
 
 export function exportAll() {
-  return JSON.stringify({ app: 'finadvizor', version: 1, exportedAt: new Date().toISOString(), tools: state.tools || {}, settings: { ...settings() }, answers: state.answers || {} }, null, 2);
+  return JSON.stringify({ app: 'finadvizor', version: 2, exportedAt: new Date().toISOString(), profile: state.profile || null, tools: state.tools || {}, settings: { ...settings() }, answers: state.answers || {} }, null, 2);
 }
 export function importAll(json) {
   const data = JSON.parse(json);
   if (data?.app !== 'finadvizor') throw new Error('This file is not a FinAdvizor backup.');
-  state = { tools: data.tools || {}, settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) }, answers: data.answers || {} };
+  state = { profile: data.profile || undefined, tools: data.tools || {}, settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) }, answers: data.answers || {} };
   persist();
 }
 export function eraseAll() {

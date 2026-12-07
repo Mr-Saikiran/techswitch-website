@@ -24,6 +24,7 @@ export default {
     return el('div', { class: 'form' }, [
       el('div', { class: 'field' }, [
         el('span', { class: 'label' }, 'Current income sources (per month)'),
+        s._derived?.sources ? el('p', { class: 'hint' }, 'Read from the income in your statement. Edit the list to make it your own.') : null,
         rowsEditor({
           caption: 'Income sources',
           columns: [{ key: 'name', label: 'Source', placeholder: 'Salary' }, { key: 'monthly', label: 'Per month', type: 'money' }],
