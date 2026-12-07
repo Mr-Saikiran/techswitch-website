@@ -19,21 +19,43 @@ let current = null; // aborts a running Claude request when leaving a page
 
 setCurrency(store.settings().currency);
 
-// ---------- theme (shares techswitch.in's "mode" setting) ----------
+// ---------- theme ----------
+// Light and dark share techswitch.in's "mode" setting; dark cyan is FinAdvizor's own (stored as a dark mode too).
+const THEMES = [['system', 'Match my device'], ['light', 'Light'], ['dark', 'Dark'], ['cyan', 'Dark cyan']];
+const THEME_KEY = 'finadvizor:theme';
 const themeBtn = document.getElementById('theme-toggle');
-const applyMode = (mode) => {
-  if (mode) document.documentElement.dataset.mode = mode;
-  else delete document.documentElement.dataset.mode;
-  const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  themeBtn.setAttribute('aria-pressed', String(dark));
-  themeBtn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-};
-applyMode(localStorage.getItem('mode'));
+const themeColor = document.querySelector('meta[name="theme-color"]');
+function currentTheme() {
+  try {
+    if (localStorage.getItem(THEME_KEY) === 'cyan') return 'cyan';
+    const m = localStorage.getItem('mode');
+    return m === 'dark' || m === 'light' ? m : 'system';
+  } catch { return 'system'; }
+}
+function applyTheme(theme) {
+  const d = document.documentElement;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+    if (theme === 'system') localStorage.removeItem('mode');
+    else localStorage.setItem('mode', theme === 'light' ? 'light' : 'dark');
+  } catch {}
+  if (theme === 'cyan') d.dataset.theme = 'cyan'; else delete d.dataset.theme;
+  if (theme === 'system') delete d.dataset.mode; else d.dataset.mode = theme === 'light' ? 'light' : 'dark';
+  const dark = theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : theme !== 'light';
+  themeColor?.setAttribute('content', theme === 'cyan' ? '#04181c' : dark ? '#0d110f' : '#0f3d2e');
+  const next = nextTheme(theme, dark);
+  const label = Object.fromEntries(THEMES)[next];
+  themeBtn.setAttribute('aria-label', `Theme: ${theme === 'system' ? (dark ? 'dark' : 'light') : Object.fromEntries(THEMES)[theme]}. Switch to ${label}`);
+  themeBtn.title = `Switch to ${label.toLowerCase()}`;
+  themeBtn.dataset.theme = theme;
+}
+// The button cycles light → dark → dark cyan → light.
+const nextTheme = (theme, dark) => (theme === 'cyan' ? 'light' : theme === 'dark' || (theme === 'system' && dark) ? 'cyan' : 'dark');
+applyTheme(currentTheme());
 themeBtn.addEventListener('click', () => {
-  const dark = themeBtn.getAttribute('aria-pressed') === 'true';
-  const mode = dark ? 'light' : 'dark';
-  try { localStorage.setItem('mode', mode); } catch {}
-  applyMode(mode);
+  const t = themeBtn.dataset.theme;
+  const dark = t === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : t !== 'light';
+  applyTheme(nextTheme(t, dark));
 });
 
 // ---------- navigation ----------
@@ -255,6 +277,10 @@ function showSettings() {
   main.replaceChildren(
     el('header', { class: 'tool-head' }, [el('h1', {}, 'Settings'), el('p', { class: 'lede' }, 'Currency, Claude and your data.')]),
     el('div', { class: 'settings-grid' }, [
+      card('Appearance', [
+        field('Theme', select(currentTheme(), THEMES, (v) => { applyTheme(v); toast(`Theme: ${Object.fromEntries(THEMES)[v]}`); })),
+        el('p', { class: 'muted small' }, 'The moon button in the top bar also switches between light, dark and dark cyan.'),
+      ]),
       card('Currency', [
         field('Show amounts in', select(s.currency, Object.entries(CURRENCIES).map(([k, c]) => [k, c.label]), (v) => { store.saveSettings({ currency: v }); setCurrency(v); toast(`Currency set to ${v}`); })),
         el('p', { class: 'muted small' }, 'Amounts are not converted; this changes the symbol, number format and country-specific account suggestions. You can type “1.5L”, “2cr” or “12k” in any amount box.'),

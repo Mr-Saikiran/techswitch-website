@@ -45,6 +45,16 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
+/* Dark cyan: a deep teal night with a bright cyan accent. Chart steps validated on #0a2429. */
+:root[data-theme="cyan"] {
+  color-scheme: dark;
+  --bg: #04181c; --surface: #0a2429; --surface-2: #0f3037; --ink: #e4f6f8; --ink-2: #93bfc5; --rule: #164049; --rule-strong: #22606b;
+  --accent: #22d3ee; --accent-ink: #022126; --accent-soft: #0b3b44; --focus: #a5f3fc;
+  --good: #53c556; --good-bg: #10301f; --warning: #f2c14e; --warning-bg: #2c2a14; --serious: #f39a6f; --serious-bg: #33231c; --critical: #ff7b7b; --critical-bg: #351d20;
+  --surface-chart: #0a2429; --grid: #17404a; --axis: #2a5d68; --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(34 211 238 / 0.03);
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
