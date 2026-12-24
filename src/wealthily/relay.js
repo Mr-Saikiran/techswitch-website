@@ -33,6 +33,12 @@ export const EXCHANGES = {
     method: 'GET',
     headers: { 'X-Kite-Version': /^3$/, Authorization: /^token [a-z0-9]{6,64}:[A-Za-z0-9]{6,128}$/ },
   },
+  // Mutual funds bought on Zerodha Coin are not in the equity holdings; Kite lists them here.
+  'kite-mf-holdings': {
+    url: () => 'https://api.kite.trade/mf/holdings',
+    method: 'GET',
+    headers: { 'X-Kite-Version': /^3$/, Authorization: /^token [a-z0-9]{6,64}:[A-Za-z0-9]{6,128}$/ },
+  },
   wazirx: {
     url: (q) => `https://api.wazirx.com/sapi/v1/funds?${q}`,
     method: 'GET',

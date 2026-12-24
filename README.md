@@ -133,7 +133,7 @@ The work slider on the home page uses `public/img/work-*.png`, screenshots of th
 | `GET fetch?url=<https link>` | Downloads a PDF or CSV statement that the browser cannot read because its host sends no CORS headers (for example Axio/Walnut report links). https only, no IP literals or local names, at most 4 redirects, PDF or text only, up to 20 MB. |
 | `GET nav?isin=A,B` | Latest mutual fund NAVs from AMFI's `NAVAll.txt`, matched by ISIN (up to 300). Cached for 3 hours. `src/wealthily/prices.js` |
 | `GET crypto-prices` | Coin prices in INR from CoinDCX's public ticker. Cached for a minute. |
-| `POST relay/<id>` | Forwards a request that the app signed on the device to one fixed, read-only endpoint: `coindcx`, `coinswitch`, `wazirx` (balances), `kite-session` and `kite-holdings` (Zerodha). Only listed headers, checked for shape, are passed on. API secrets never come here. `src/wealthily/relay.js` |
+| `POST relay/<id>` | Forwards a request that the app signed on the device to one fixed, read-only endpoint: `coindcx`, `coinswitch`, `wazirx` (balances), `kite-session`, `kite-holdings` and `kite-mf-holdings` (Zerodha shares and Coin mutual funds). Only listed headers, checked for shape, are passed on. API secrets never come here. `src/wealthily/relay.js` |
 | `aa/...` | The Account Aggregator gateway, below. `src/wealthily/aa.js`, `src/wealthily/fi-normalize.js` |
 
 ### Switching on the Account Aggregator
