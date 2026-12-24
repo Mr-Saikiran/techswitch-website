@@ -264,6 +264,9 @@ const redirects = [
   '/archive /blogs/ 301',
   '/blog /blogs/ 301',
   '/blog/* /blogs/:splat 301',
+  // FinAdvizor was renamed Wealthily (its API under /finadvizor/api/ still answers older app installs)
+  '/finadvizor /wealthily/ 301',
+  '/finadvizor/* /wealthily/:splat 301',
   ...posts.map((p) => `/${p.slug} /blogs/${p.slug}/ 301`),
 ];
 await writeFile(join(pub, '_redirects'), redirects.join('\n') + '\n');

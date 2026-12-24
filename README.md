@@ -12,7 +12,7 @@ public/                 everything Cloudflare serves
   upihub/               UPI Hub demo and download page (/upihub/)
   upihub/privacy/       UPI Hub privacy policy (the Play Store listing links here)
   splits/               Workout Splits planner (/splits/), copied by scripts/sync-splits.mjs
-  finadvizor/           FinAdvizor money tools (/finadvizor/), copied by scripts/sync-finadvizor.mjs
+  wealthily/            Wealthily money app (/wealthily/), copied by scripts/sync-wealthily.mjs
   _redirects, 404.html  generated: old Hashnode URLs → /blogs/<slug>/
 content/hashnode-rss.xml  snapshot of the Hashnode feed the blog is built from
 content/posts/            posts written here, merged with the feed
@@ -115,7 +115,7 @@ Without them the workflow only builds and warns. Deploying by hand with
 `data-position="bottom-right"` (or `top-left`, `top-right`) moves it off an app's own controls.
 
 - `/oursociety/`: already added to every exported page, at `bottom-right`. Re-add it after a new export from the `oursociety` repo.
-- `/finadvizor/`: `npm run sync:finadvizor` copies the static app from a `finadvizor` checkout (default `../finadvizor`, repo `Mr-Saikiran/finadvizor`) and adds the line. Run it after each change there, then commit `public/finadvizor`.
+- `/wealthily/`: `npm run sync:wealthily` copies the static app from a `wealthily` checkout (default `../wealthily`, else `../finadvizor`; repo `Mr-Saikiran/wealthily`) and adds the line. Run it after each change there, then commit `public/wealthily`. The old `/finadvizor/` paths redirect to `/wealthily/` (in `scripts/build-blog.mjs`).
 - `/splits/`: `npm run sync:splits` copies the static app from a `workout-splits` checkout (default `../workout-splits`, repo `Mr-Saikiran/workout-splits`) and adds the line. Run it after each change there, then commit `public/splits`.
 - `/cvtuner` (Worker `cvtuner`, repo `Mr-Saikiran/cvtuner`, `deploy/cloudflare/worker.js`) and `/equity` (Worker `techswitch-equity`, repo `Mr-Saikiran/agentic-zerodha`, `deploy/cloudflare-worker.js`): their proxy Workers add the line to every HTML page with `HTMLRewriter`, so neither app needs a rebuild.
 - `/upihub/` and the blog use the home page's nav, where the mark beside the wordmark is the home link.
@@ -124,6 +124,31 @@ Without them the workflow only builds and warns. Deploying by hand with
 
 The work slider on the home page uses `public/img/work-*.png`, screenshots of the live apps at 1440 × 900. Equity has a typographic banner in a `data-slot` until its app is back up on Render and a screenshot can replace it.
 
-## FinAdvizor statement fetcher
+## Wealthily API
 
-`src/worker.js` runs only for `/finadvizor/api/*` (`run_worker_first` in `wrangler.jsonc`); every other request is served straight from `public/`. `GET /finadvizor/api/fetch?url=<https link>` downloads a PDF or CSV statement that the browser cannot read itself because its host sends no CORS headers (for example Axio/Walnut report links). It accepts https only, refuses IP literals and local names, follows at most 4 redirects, returns only PDF or text up to 20 MB, and logs or stores nothing. CORS headers are sent only to the FinAdvizor phone apps' origins, so other websites cannot read through it.
+`src/worker.js` runs only for `/wealthily/api/*` and the old `/finadvizor/api/*` (`run_worker_first` in `wrangler.jsonc`); every other request is served straight from `public/`. Nothing is logged or stored. CORS headers go only to the phone apps' origins (`capacitor://localhost`, `https://localhost`), so other websites cannot read through it.
+
+| Route | What it does |
+|---|---|
+| `GET fetch?url=<https link>` | Downloads a PDF or CSV statement that the browser cannot read because its host sends no CORS headers (for example Axio/Walnut report links). https only, no IP literals or local names, at most 4 redirects, PDF or text only, up to 20 MB. |
+| `GET nav?isin=A,B` | Latest mutual fund NAVs from AMFI's `NAVAll.txt`, matched by ISIN (up to 300). Cached for 3 hours. `src/wealthily/prices.js` |
+| `GET crypto-prices` | Coin prices in INR from CoinDCX's public ticker. Cached for a minute. |
+| `POST relay/<id>` | Forwards a request that the app signed on the device to one fixed, read-only endpoint: `coindcx`, `coinswitch`, `wazirx` (balances), `kite-session` and `kite-holdings` (Zerodha). Only listed headers, checked for shape, are passed on. API secrets never come here. `src/wealthily/relay.js` |
+| `aa/...` | The Account Aggregator gateway, below. `src/wealthily/aa.js`, `src/wealthily/fi-normalize.js` |
+
+### Switching on the Account Aggregator
+
+Only an entity regulated by RBI, SEBI, IRDAI or PFRDA can be a Financial Information User (FIU) on the AA network. The gateway is written for Setu's FIU API (v2), which reaches Finvu, OneMoney and other AAs through one consent. Until its keys are set, `aa/status` answers `configured: false` and the app shows CAS import instead.
+
+1. Create an Account Aggregator FIU product on Setu's Bridge dashboard (sandbox first). Set its redirect to `https://techswitch.in/wealthily/?aa-return`.
+2. Add the keys as Worker secrets:
+
+   ```bash
+   npx wrangler secret put SETU_CLIENT_ID --env production
+   npx wrangler secret put SETU_CLIENT_SECRET --env production
+   npx wrangler secret put SETU_PRODUCT_INSTANCE_ID --env production
+   ```
+
+3. Optional variables: `SETU_ENV` = `production` once Setu has taken you live (default `sandbox`, whose test AA is `onemoney`), and `AA_HANDLES` = the AAs to offer, comma-separated (default in production `finvu,onemoney`).
+
+Consents are VIEW-mode, 12 months, with a data life of 0. Fetched data is turned into holdings and passed straight back to the device; the gateway keeps nothing but a Setu access token in memory for 25 minutes. Production use needs Setu (or another licensed provider) to onboard you under a regulated FIU.
