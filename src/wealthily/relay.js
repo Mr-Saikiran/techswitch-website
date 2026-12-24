@@ -56,10 +56,12 @@ export async function relay(id, input) {
 
   let res;
   try {
-    res = await fetch(ex.url(input.query), { method: ex.method, headers, body: ex.body ? input.body : undefined, redirect: 'error' });
+    // Workers accept only "follow" or "manual"; a redirect is never followed, so a key can't be sent elsewhere.
+    res = await fetch(ex.url(input.query), { method: ex.method, headers, body: ex.body ? input.body : undefined, redirect: 'manual' });
   } catch {
     return { error: 'Could not reach the exchange', code: 502 };
   }
+  if (res.status >= 300 && res.status < 400) return { error: 'The exchange redirected the request; it was not followed', code: 502 };
   const text = await res.text();
   let data = null;
   try { data = JSON.parse(text); } catch { /* not JSON */ }
