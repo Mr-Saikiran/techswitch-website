@@ -69,7 +69,7 @@
   <section class="container section--tight" id="work" aria-labelledby="work-title">
     <div class="head">
       <h2 id="work-title">the work, in the open</h2>
-      <p>Six products we build and run, live and open source.</p>
+      <p>Seven products we build and run, all live.</p>
       <div class="slider__nav">
         <button class="btn btn--secondary btn--small" type="button" data-slide="-1" aria-controls="work-slides" aria-label="Previous project">previous</button>
         <button class="btn btn--secondary btn--small" type="button" data-slide="1" aria-controls="work-slides" aria-label="Next project">next</button>
@@ -77,6 +77,25 @@
     </div>
     <div class="slider">
       <ol class="slides" id="work-slides" tabindex="0" aria-label="Projects">
+        <li class="slide" id="work-chat">
+          <article class="card">
+            <div class="card__art card__art--features">
+              <figure class="card__shot"><img src="/img/work-chat.png" width="1440" height="900" alt="Yomate Chat join screen: your name, a room, its invite link and how to invite people" loading="lazy" decoding="async"></figure>
+              <ul class="features" aria-label="What Yomate Chat does">
+                <li>private rooms behind a hard-to-guess invite link</li>
+                <li>text, photos and videos, with history saved</li>
+                <li>who's online, and who's typing</li>
+                <li>push notifications</li>
+                <li>installs as an app; share photos straight in</li>
+              </ul>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title"><a class="card__link" href="https://chat.techswitch.in/">yomate chat</a></h3>
+              <p class="card__what">Chat with family and friends in rooms you name. Send the link on WhatsApp, SMS or email, and they join with just a name.</p>
+              <p class="card__meta"><span>web app, websockets</span></p>
+            </div>
+          </article>
+        </li>
         <li class="slide" id="work-cvtuner">
           <article class="card">
             <figure class="card__art"><img src="/img/work-cvtuner.png" width="1440" height="900" alt="CVTuner profile screen: your base resume and the sections you can show, hide and reorder" loading="lazy" decoding="async"></figure>
@@ -147,12 +166,13 @@
       </ol>
     </div>
     <div class="pager" role="group" aria-label="Jump to a project">
-      <button type="button" data-goto="0" aria-current="true">cvtuner</button>
-      <button type="button" data-goto="1">equity</button>
-      <button type="button" data-goto="2">oursociety</button>
-      <button type="button" data-goto="3">workout planner</button>
-      <button type="button" data-goto="4">upi hub</button>
-      <button type="button" data-goto="5">wealthily</button>
+      <button type="button" data-goto="0" aria-current="true">yomate chat</button>
+      <button type="button" data-goto="1">cvtuner</button>
+      <button type="button" data-goto="2">equity</button>
+      <button type="button" data-goto="3">oursociety</button>
+      <button type="button" data-goto="4">workout planner</button>
+      <button type="button" data-goto="5">upi hub</button>
+      <button type="button" data-goto="6">wealthily</button>
     </div>
   </section>
 
