@@ -1,8 +1,12 @@
-// Public prices for Wealth Ally: mutual fund NAVs from AMFI and crypto prices from CoinDCX.
-// Both upstreams are public and need no key; responses are cached at the edge for a while.
+// Public prices for Wealth Ally: mutual fund NAVs from AMFI and crypto prices from CoinDCX, or from
+// WazirX when CoinDCX's firewall turns this Worker away (it answers 403 to some Cloudflare addresses).
+// All upstreams are public and need no key; responses are cached at the edge for a while.
 
 const NAV_URL = 'https://portal.amfiindia.com/spages/NAVAll.txt';
-const TICKER_URL = 'https://api.coindcx.com/exchange/ticker';
+const TICKERS = [
+  { source: 'CoinDCX', url: 'https://api.coindcx.com/exchange/ticker', read: (rows) => rows },
+  { source: 'WazirX', url: 'https://api.wazirx.com/sapi/v1/tickers/24hr', read: (rows) => rows.map((t) => ({ market: String(t.symbol || '').toUpperCase(), last_price: t.lastPrice })) },
+];
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
 async function cachedText(url, ttl, ctx) {
@@ -72,5 +76,15 @@ export function inrPrices(ticker) {
 }
 
 export async function cryptoPrices(ctx) {
-  return { prices: inrPrices(JSON.parse(await cachedText(TICKER_URL, 60, ctx))), source: 'CoinDCX' };
+  const problems = [];
+  for (const { source, url, read } of TICKERS) {
+    try {
+      const prices = inrPrices(read(JSON.parse(await cachedText(url, 60, ctx))));
+      if (Object.keys(prices).length > 1) return { prices, source };
+      problems.push(`${source} sent no prices`);
+    } catch (e) {
+      problems.push(e.message);
+    }
+  }
+  throw new Error(`No exchange sent prices (${problems.join('; ')}). Try again in a few minutes.`);
 }

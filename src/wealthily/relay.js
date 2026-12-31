@@ -71,6 +71,8 @@ export async function relay(id, input) {
   const text = await res.text();
   let data = null;
   try { data = JSON.parse(text); } catch { /* not JSON */ }
+  // An HTML page instead of JSON is the exchange's firewall, not its API: the key was never looked at.
+  if (!res.ok && data === null && /^\s*<(!doctype|html)/i.test(text)) return { status: res.status, data: null, blocked: true, message: 'The exchange’s firewall turned this request away before checking the key.' };
   const message = res.ok ? undefined : (data && (data.message || data.error || data.msg)) || text.slice(0, 200);
   return { status: res.status, data: res.ok ? data : null, message };
 }

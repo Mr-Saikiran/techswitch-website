@@ -1,6 +1,5 @@
-// A static-assets Worker: Cloudflare serves public/ and applies public/_redirects. src/worker.js runs
-// only for /wealthily/api/* (and the old /finadvizor/api/*): statement fetcher, prices, exchange relay and
-// the Account Aggregator gateway. Every other request goes straight to the assets.
+// A static-assets Worker. src/worker.js runs first on every request (run_worker_first): it serves each app
+// subdomain from its folder in public/, redirects old addresses and answers Wealthily's API.
 //   npm run deploy:preview   → techswitch.<account>.workers.dev, touches nothing on techswitch.in
 //   npm run deploy           → the production Worker on techswitch.in (after the Hashnode DNS record is gone)
 {

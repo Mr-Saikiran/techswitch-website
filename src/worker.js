@@ -5,9 +5,10 @@
 //   - answer /wealthily/api/* (and the old /finadvizor/api/* for app installs from before the rename)
 //     on both techswitch.in and wealthily.techswitch.in.
 //
+// GET  techswitch.in/wealthily-move          hands data saved at the old address to the new one (wealthily/page.js)
 // GET  /wealthily/api/fetch?url=<link>       statement fetcher (below)
 // GET  /wealthily/api/nav?isin=A,B           latest mutual fund NAVs from AMFI      (wealthily/prices.js)
-// GET  /wealthily/api/crypto-prices          coin prices in INR from CoinDCX         (wealthily/prices.js)
+// GET  /wealthily/api/crypto-prices          coin prices in INR, CoinDCX or WazirX  (wealthily/prices.js)
 // POST /wealthily/api/relay/<exchange>       device-signed crypto balance request    (wealthily/relay.js)
 // *    /wealthily/api/aa/...                 Account Aggregator gateway              (wealthily/aa.js)
 // The old /finadvizor/api/* paths answer the same way, for app installs from before the rename.
@@ -20,6 +21,7 @@
 import { navs, cryptoPrices } from './wealthily/prices.js';
 import { relay } from './wealthily/relay.js';
 import { handleAa } from './wealthily/aa.js';
+import { secure, movePage } from './wealthily/page.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_JSON = 16 * 1024;
@@ -55,11 +57,13 @@ export default {
       // on a subdomain, /x means /<folder>/x
       if (url.pathname !== folder && !url.pathname.startsWith(folder + '/')) url.pathname = folder + url.pathname;
     } else if (url.hostname === APEX) {
+      if (url.pathname === '/wealthily-move') return movePage();
       const moved = apexRedirect(url);
       if (moved) return Response.redirect(moved, 301);
     }
 
     const m = /^\/(wealthily|finadvizor)\/api\/(.*)$/.exec(url.pathname);
+    if (!m && folder === '/wealthily') return secure(await serveApp(request, env, url, folder));
     if (!m) return folder ? serveApp(request, env, url, folder) : env.ASSETS.fetch(new Request(url, request));
     const route = m[2];
     if (route === 'fetch') return fetchStatement(request, url);

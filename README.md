@@ -119,7 +119,7 @@ How this repo's Worker serves them (`src/worker.js`, `APPS`):
 - Kept on techswitch.in, not redirected: `/wealthily/api/*`, which the Wealthily phone apps call by full address. In CVTuner's Worker, `/cvtuner/api/*` also stays. Zerodha logins returning to `techswitch.in/wealthily/?kite-return` or `techswitch.in/equity/callback` are forwarded with their query string, so nobody has to edit their Kite app.
 - Add an app: put it in `public/<folder>/`, add its host to `APPS` in `src/worker.js`, and add a `custom_domain` route in `wrangler.jsonc`.
 
-Browser storage belongs to an origin, so things the apps saved in a visitor's browser on `techswitch.in` (CVTuner profiles, Workout Splits plans, Wealthily data) don't show up on the subdomains.
+Browser storage belongs to an origin, so things the apps saved in a visitor's browser on `techswitch.in` (CVTuner profiles, Workout Splits plans, Wealthily data) don't show up on the subdomains. Wealthily brings its own over: on the first visit it opens `techswitch.in/wealthily-move` (`src/wealthily/page.js`) in a hidden frame and asks for it. Keep that page.
 
 ## Home link on the apps
 
@@ -143,13 +143,13 @@ The work slider on the home page uses `public/img/work-*.png`, screenshots of th
 
 ## Wealthily API
 
-`src/worker.js` runs only for `/wealthily/api/*` and the old `/finadvizor/api/*` (`run_worker_first` in `wrangler.jsonc`); every other request is served straight from `public/`. Nothing is logged or stored. CORS headers go only to the phone apps' origins (`capacitor://localhost`, `https://localhost`), so other websites cannot read through it.
+`src/worker.js` answers `/wealthily/api/*` and the old `/finadvizor/api/*`, and `/api/*` on `wealthily.techswitch.in`. The app's pages get their security headers there too (`src/wealthily/page.js`): the Content-Security-Policy lets the app run only its own scripts and call only its own address and `api.anthropic.com`. Nothing is logged or stored. CORS headers go only to the phone apps' origins (`capacitor://localhost`, `https://localhost`), so other websites cannot read through it.
 
 | Route | What it does |
 |---|---|
 | `GET fetch?url=<https link>` | Downloads a PDF or CSV statement that the browser cannot read because its host sends no CORS headers (for example Axio/Walnut report links). https only, no IP literals or local names, at most 4 redirects, PDF or text only, up to 20 MB. |
 | `GET nav?isin=A,B` | Latest mutual fund NAVs from AMFI's `NAVAll.txt`, matched by ISIN (up to 300). Cached for 3 hours. `src/wealthily/prices.js` |
-| `GET crypto-prices` | Coin prices in INR from CoinDCX's public ticker. Cached for a minute. |
+| `GET crypto-prices` | Coin prices in INR from CoinDCX's public ticker, or WazirX's when CoinDCX refuses. Cached for a minute. |
 | `POST relay/<id>` | Forwards a request that the app signed on the device to one fixed, read-only endpoint: `coindcx`, `coinswitch`, `wazirx` (balances), `kite-session`, `kite-holdings` and `kite-mf-holdings` (Zerodha shares and Coin mutual funds). Only listed headers, checked for shape, are passed on. API secrets never come here. `src/wealthily/relay.js` |
 | `aa/...` | The Account Aggregator gateway, below. `src/wealthily/aa.js`, `src/wealthily/fi-normalize.js` |
 
@@ -157,7 +157,7 @@ The work slider on the home page uses `public/img/work-*.png`, screenshots of th
 
 Only an entity regulated by RBI, SEBI, IRDAI or PFRDA can be a Financial Information User (FIU) on the AA network. The gateway is written for Setu's FIU API (v2), which reaches Finvu, OneMoney and other AAs through one consent. Until its keys are set, `aa/status` answers `configured: false` and the app shows CAS import instead.
 
-1. Create an Account Aggregator FIU product on Setu's Bridge dashboard (sandbox first). Set its redirect to `https://techswitch.in/wealthily/?aa-return`.
+1. Create an Account Aggregator FIU product on Setu's Bridge dashboard (sandbox first). Set its redirect to `https://wealthily.techswitch.in/?aa-return`.
 2. Add the keys as Worker secrets:
 
    ```bash
