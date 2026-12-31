@@ -1,6 +1,6 @@
-// A small TechSwitch mark, fixed bottom left, linking home. Sub-apps on techswitch.in
-// (/cvtuner, /equity, /oursociety) add it with one line and keep their own navigation:
-//   <script src="/home-badge.js" defer></script>
+// A small TechSwitch mark, fixed bottom left, linking to techswitch.in. The app subdomains
+// (cvtuner., equity., oursociety., bestsplits., wealthily.) add it with one line and keep their own navigation:
+//   <script src="https://techswitch.in/home-badge.js" defer></script>
 // It lives in a shadow root, so the app's styles and the badge's never touch.
 // data-position="bottom-right" (or top-left, top-right) moves it off an app's own controls.
 (() => {
@@ -35,7 +35,7 @@
         @media (prefers-reduced-motion: reduce) { a, span { transition: none; } a:active { transform: none; } }
         @media print { :host { display: none; } }
       </style>
-      <a href="/" aria-label="TechSwitch home"><img src="/img/techswitch-mark.svg" alt=""><span>techswitch</span></a>`;
+      <a href="https://techswitch.in/" aria-label="TechSwitch home"><img src="https://techswitch.in/img/techswitch-mark.svg" alt=""><span>techswitch</span></a>`;
     document.body.appendChild(host);
     if (y === 'bottom') {
       // lift the badge above an app's own fixed bottom bar (a mobile tab bar, a status strip)

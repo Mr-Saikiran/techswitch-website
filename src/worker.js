@@ -1,6 +1,9 @@
-// techswitch.in is a static site; this Worker only answers /wealthily/api/* (and the old
-// /finadvizor/api/* for app installs from before the rename; see run_worker_first in wrangler.jsonc).
-// Everything else is served from public/ by the assets binding.
+// techswitch.in and its app subdomains are static sites served from public/ by the assets binding.
+// This Worker runs first on every request (run_worker_first in wrangler.jsonc) to:
+//   - serve each app subdomain from its folder (APPS below), and move the old techswitch.in/<folder>
+//     addresses there with a 301;
+//   - answer /wealthily/api/* (and the old /finadvizor/api/* for app installs from before the rename)
+//     on both techswitch.in and wealthily.techswitch.in.
 //
 // GET  /wealthily/api/fetch?url=<link>       statement fetcher (below)
 // GET  /wealthily/api/nav?isin=A,B           latest mutual fund NAVs from AMFI      (wealthily/prices.js)
@@ -22,11 +25,42 @@ const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_JSON = 16 * 1024;
 const APP_ORIGINS = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost']);
 
+// Each app lives on its own subdomain; its files stay in public/<folder>/. On a subdomain, /x is
+// served from /<folder>/x, so blogs.techswitch.in/ is public/blogs/index.html. Paths that already
+// start with /<folder> pass through, because the apps' own pages link to them that way.
+const APEX = 'techswitch.in';
+const APPS = {
+  'blogs.techswitch.in': '/blogs',
+  'bestsplits.techswitch.in': '/splits',
+  'wealthily.techswitch.in': '/wealthily',
+  'oursociety.techswitch.in': '/oursociety',
+  'upihub.techswitch.in': '/upihub',
+};
+const FOLDER_HOST = Object.fromEntries(Object.entries(APPS).map(([host, folder]) => [folder, host]));
+FOLDER_HOST['/finadvizor'] = 'wealthily.techswitch.in';
+const HOST_ALIASES = { 'finadvizor.techswitch.in': 'wealthily.techswitch.in', 'www.techswitch.in': APEX };
+// files every page shares (styles, the logo, the light/dark switch), served from the site root
+const SHARED = /^\/(site\.css|base\.css|tokens\.css|mode\.js|home-badge\.js|404\.html|img\/)/;
+// old blog addresses on techswitch.in (/<slug>, /rss.xml, /archive) go to the blog
+const OLD_BLOG = /^\/(rss\.xml|archive|blog)(\/.*)?$/;
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const alias = HOST_ALIASES[url.hostname];
+    if (alias) return Response.redirect(`https://${alias}${url.pathname}${url.search}`, 301);
+
+    const folder = APPS[url.hostname];
+    if (folder) {
+      // on a subdomain, /x means /<folder>/x
+      if (url.pathname !== folder && !url.pathname.startsWith(folder + '/')) url.pathname = folder + url.pathname;
+    } else if (url.hostname === APEX) {
+      const moved = apexRedirect(url);
+      if (moved) return Response.redirect(moved, 301);
+    }
+
     const m = /^\/(wealthily|finadvizor)\/api\/(.*)$/.exec(url.pathname);
-    if (!m) return env.ASSETS.fetch(request);
+    if (!m) return folder ? serveApp(request, env, url, folder) : env.ASSETS.fetch(new Request(url, request));
     const route = m[2];
     if (route === 'fetch') return fetchStatement(request, url);
     if (request.method === 'OPTIONS') {
@@ -53,6 +87,38 @@ export default {
     return json(request, { error: 'Not found' }, 404);
   },
 };
+
+// techswitch.in/<folder>/x moves to <subdomain>/x. The Wealthily API stays answering on
+// techswitch.in too, because the phone apps call https://techswitch.in/wealthily/api/ directly.
+function apexRedirect(url) {
+  const p = url.pathname;
+  if (/^\/(wealthily|finadvizor)\/api\//.test(p)) return null;
+  const folder = Object.keys(FOLDER_HOST).find((f) => p === f || p.startsWith(f + '/'));
+  if (folder) return `https://${FOLDER_HOST[folder]}${p.slice(folder.length) || '/'}${url.search}`;
+  const old = OLD_BLOG.exec(p);
+  if (old) return `https://blogs.techswitch.in/${old[1] === 'rss.xml' ? 'rss.xml' : (old[2] || '/').replace(/^\//, '')}`;
+  return null;
+}
+
+// Serve /<folder>/x. Shared files (styles, logo) that are not in the folder come from the root.
+// Redirects the assets layer makes (a missing trailing slash) keep the visitor on the subdomain.
+async function serveApp(request, env, url, folder) {
+  let res = await env.ASSETS.fetch(new Request(url, request));
+  const bare = url.pathname.slice(folder.length);
+  if (res.status === 404 && SHARED.test(bare)) {
+    const shared = new URL(url); shared.pathname = bare;
+    res = await env.ASSETS.fetch(new Request(shared, request));
+  }
+  const loc = res.headers.get('location');
+  if (loc && res.status >= 300 && res.status < 400) {
+    const to = new URL(loc, url);
+    if (to.pathname.startsWith(folder + '/') || to.pathname === folder) to.pathname = to.pathname.slice(folder.length) || '/';
+    const out = new Response(res.body, res);
+    out.headers.set('location', to.pathname + to.search);
+    return out;
+  }
+  return res;
+}
 
 function json(request, body, status = 200, cache) {
   return new Response(JSON.stringify(body), { status, headers: headers(request, { 'content-type': 'application/json; charset=utf-8', ...(cache ? { 'cache-control': cache } : {}) }) });

@@ -20,6 +20,8 @@ const pub = join(root, 'public');
 const snapshot = join(root, 'content', 'hashnode-rss.xml');
 const localDir = join(root, 'content', 'posts');
 const SITE = 'https://techswitch.in';
+// the blog lives on its own subdomain; its pages link to each other from that host's root
+const BLOG = 'https://blogs.techswitch.in';
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : undefined; };
 
@@ -93,7 +95,7 @@ function clean(html) {
     .replace(/href="\s*javascript:[^"]*"/gi, 'href="#"')
     .replace(/<img(?![^>]*loading=)/gi, '<img loading="lazy"')
     .replace(/<pre>/gi, '<pre tabindex="0">')
-    .replace(/href="https:\/\/techswitch\.in\/(?!blogs\/)([a-z0-9-]+)"/gi, 'href="/blogs/$1/"');
+    .replace(/href="https:\/\/techswitch\.in\/(?:blogs\/)?([a-z0-9-]+)\/?"/gi, 'href="/$1/"');
 }
 
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -108,12 +110,12 @@ function page({ title, description, canonical, body, image }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${SITE}${canonical}">
+<link rel="canonical" href="${canonical}">
 <link rel="icon" href="/img/techswitch-mark.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="TechSwitch blog" href="/blogs/rss.xml">
+<link rel="alternate" type="application/rss+xml" title="TechSwitch blog" href="${BLOG}/rss.xml">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${SITE}${canonical}">${image ? `\n<meta property="og:image" content="${esc(image)}">` : ''}
+<meta property="og:url" content="${canonical}">${image ? `\n<meta property="og:image" content="${esc(image)}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Onest:wght@350;400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
@@ -144,14 +146,14 @@ function indexPage(posts) {
   const rows = posts.map((p, i) => `      <li class="feed__row${i === 0 ? ' feed__row--lead' : ''}">
         ${i === 0 ? cover(p, 'cover', true) : ''}
         <time datetime="${iso(p.date)}">${day(p.date)}</time>
-        <h2><a href="/blogs/${p.slug}/">${esc(p.title)}</a></h2>
+        <h2><a href="/${p.slug}/">${esc(p.title)}</a></h2>
         <p class="feed__brief">${esc(p.brief)}</p>
         <p class="feed__min">${p.minutes} min read</p>
       </li>`).join('\n');
   return page({
     title: 'Blogs: TechSwitch',
     description: 'Notes on DevSecOps, GitHub Actions, Python and the JVM from TechSwitch.',
-    canonical: '/blogs/',
+    canonical: `${BLOG}/`,
     body: `  <section class="container banner" aria-labelledby="blog-title">
     <div class="banner__grid">
       <h1 id="blog-title">the techswitch blog</h1>
@@ -170,11 +172,11 @@ function postPage(p) {
   return page({
     title: `${p.title}: TechSwitch`,
     description: p.brief || p.title,
-    canonical: `/blogs/${p.slug}/`,
+    canonical: `${BLOG}/${p.slug}/`,
     image: p.cover.startsWith('/') ? SITE + p.cover : p.cover,
     body: `  <article class="container article">
     <header class="article__head">
-      <a class="link" href="/blogs/">all posts</a>
+      <a class="link" href="/">all posts</a>
       <h1>${esc(p.title)}</h1>
       <div class="article__meta">
         <time datetime="${iso(p.date)}">${day(p.date)}</time>
@@ -186,14 +188,14 @@ function postPage(p) {
     <div class="prose">
 ${p.html}
     </div>
-    <p class="article__back"><a class="link" href="/blogs/">back to all posts</a></p>
+    <p class="article__back"><a class="link" href="/">back to all posts</a></p>
   </article>`,
   });
 }
 
 function rss(posts) {
-  const items = posts.map((p) => `<item><title><![CDATA[${p.title}]]></title><link>${SITE}/blogs/${p.slug}/</link><guid isPermaLink="true">${SITE}/blogs/${p.slug}/</guid><description><![CDATA[${p.brief}]]></description><pubDate>${p.date.toUTCString()}</pubDate>${p.tags.map((t) => `<category><![CDATA[${t}]]></category>`).join('')}<content:encoded><![CDATA[${p.html}]]></content:encoded></item>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>TechSwitch blog</title><link>${SITE}/blogs/</link><description>Notes on DevSecOps, cloud and Python from TechSwitch.</description><language>en</language><atom:link href="${SITE}/blogs/rss.xml" rel="self" type="application/rss+xml"/>${items}</channel></rss>\n`;
+  const items = posts.map((p) => `<item><title><![CDATA[${p.title}]]></title><link>${BLOG}/${p.slug}/</link><guid isPermaLink="true">${SITE}/blogs/${p.slug}/</guid><description><![CDATA[${p.brief}]]></description><pubDate>${p.date.toUTCString()}</pubDate>${p.tags.map((t) => `<category><![CDATA[${t}]]></category>`).join('')}<content:encoded><![CDATA[${p.html}]]></content:encoded></item>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>TechSwitch blog</title><link>${BLOG}/</link><description>Notes on DevSecOps, cloud and Python from TechSwitch.</description><language>en</language><atom:link href="${BLOG}/rss.xml" rel="self" type="application/rss+xml"/>${items}</channel></rss>\n`;
 }
 
 // The post the home page leads with; the newest post when this one is gone.
@@ -207,7 +209,7 @@ function homeCards(posts) {
         ${cover(lead, 'feature__cover', false)}
         <div class="feature__text">
           <time datetime="${iso(lead.date)}">${day(lead.date)}</time>
-          <h3><a class="feature__link" href="/blogs/${lead.slug}/">${esc(lead.title)}</a></h3>
+          <h3><a class="feature__link" href="${BLOG}/${lead.slug}/">${esc(lead.title)}</a></h3>
           ${lead.brief ? `<p>${esc(lead.brief)}</p>` : ''}
           <p class="feature__min">${lead.minutes} min read</p>
         </div>
@@ -216,7 +218,7 @@ function homeCards(posts) {
 ${rest.map((p) => `        <li class="post-card">
           ${cover(p, 'cover', false)}
           <time datetime="${iso(p.date)}">${day(p.date)}</time>
-          <h3><a href="/blogs/${p.slug}/">${esc(p.title)}</a></h3>
+          <h3><a href="${BLOG}/${p.slug}/">${esc(p.title)}</a></h3>
         </li>`).join('\n')}
       </ol>
     </div>`;
@@ -225,20 +227,23 @@ ${rest.map((p) => `        <li class="post-card">
 const notFound = () => page({
   title: 'Not found: TechSwitch',
   description: 'This page is not on techswitch.in.',
-  canonical: '/404',
+  canonical: `${SITE}/404`,
   body: `  <section class="container lost" aria-labelledby="lost-title">
     <h1 id="lost-title">nothing at this address</h1>
     <p class="lead">The page may have moved when the blog came to /blogs.</p>
-    <div class="actions"><a class="btn btn--primary" href="/blogs/">all posts</a><a class="btn btn--secondary" href="/">home</a></div>
+    <div class="actions"><a class="btn btn--primary" href="${BLOG}/">all posts</a><a class="btn btn--secondary" href="${SITE}/">home</a></div>
   </section>`,
 });
 
 // nav and footer come from index.html, so the pages never drift apart
 const home = await readFile(join(pub, 'index.html'), 'utf8');
 const between = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b) + b.length);
+// These pages are served on blogs.techswitch.in (and 404.html on every host), so links to the
+// home page and its sections must name techswitch.in.
+const toApex = (html) => html.replace(/href="\/(#[^"]*)?"/g, (_, hash = '') => `href="${SITE}/${hash}"`);
 const chrome = {
-  nav: between(home, '<!-- chrome:nav -->', '<!-- /chrome:nav -->'),
-  footer: between(home, '<!-- chrome:footer -->', '<!-- /chrome:footer -->'),
+  nav: toApex(between(home, '<!-- chrome:nav -->', '<!-- /chrome:nav -->')),
+  footer: toApex(between(home, '<!-- chrome:footer -->', '<!-- /chrome:footer -->')),
 };
 
 const feedPosts = parse(await loadFeed());
@@ -260,14 +265,8 @@ await writeFile(join(pub, '404.html'), notFound());
 // old Hashnode addresses keep working
 const redirects = [
   '# generated by scripts/build-blog.mjs',
-  '/rss.xml /blogs/rss.xml 301',
-  '/archive /blogs/ 301',
-  '/blog /blogs/ 301',
-  '/blog/* /blogs/:splat 301',
-  // FinAdvizor was renamed Wealthily (its API under /finadvizor/api/ still answers older app installs)
-  '/finadvizor /wealthily/ 301',
-  '/finadvizor/* /wealthily/:splat 301',
-  ...posts.map((p) => `/${p.slug} /blogs/${p.slug}/ 301`),
+  // /rss.xml, /archive, /blog, /finadvizor and every /<app folder>/ move to their subdomains in src/worker.js
+  ...posts.map((p) => `/${p.slug} ${BLOG}/${p.slug}/ 301`),
 ];
 await writeFile(join(pub, '_redirects'), redirects.join('\n') + '\n');
 

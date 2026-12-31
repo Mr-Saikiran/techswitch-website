@@ -104,21 +104,46 @@ Without them the workflow only builds and warns. Deploying by hand with
 
 `/upihub/` links the APK straight from the UPI Hub GitHub release, so no binary lives in this repo. For a new version, update the version, file name, download URL and SHA-256 in `public/upihub/index.html` (the SHA-256 is in the release's `SHA256SUMS`). The iPhone card links the unsigned preview IPA on the same release (SHA-256 in `SHA256SUMS-ios`); swap it for a TestFlight or App Store link once the app is signed. The nav and footer there are copies of the home page's; the blog build does not refresh them.
 
-## Home link on the sub-apps
+## App subdomains
 
-`public/home-badge.js` draws a small TechSwitch mark, fixed in a corner, that links to the home page. Each app keeps its own navigation. It lives in a shadow root, so it doesn't pick up the app's styles, and it lifts itself above an app's fixed bottom bar on phones. Add it with one line before `</body>` (or in `<head>` with `defer`):
+Each app has its own subdomain. The old `techswitch.in/<folder>` addresses redirect there with a 301, keeping the rest of the path and the query string.
+
+| Subdomain | Served from | How |
+| --- | --- | --- |
+| `blogs.techswitch.in` | `public/blogs/` | this repo's Worker |
+| `bestsplits.techswitch.in` | `public/splits/` | this repo's Worker |
+| `wealthily.techswitch.in` (and `finadvizor.`, redirected) | `public/wealthily/` | this repo's Worker |
+| `oursociety.techswitch.in` | `public/oursociety/` | this repo's Worker |
+| `upihub.techswitch.in` | `public/upihub/` | this repo's Worker |
+| `cvtuner.techswitch.in` | Vercel (Next.js, basePath `/cvtuner`) | Worker `cvtuner`, repo `Mr-Saikiran/cvtuner`, `deploy/cloudflare/` |
+| `equity.techswitch.in` | FastAPI origin (BASE_PATH `/equity`) | Worker `techswitch-equity`, repo `Mr-Saikiran/agentic-zerodha`, `deploy/` |
+| `chat.techswitch.in` | Yomate Chat | its own deployment |
+
+How this repo's Worker serves them (`src/worker.js`, `APPS`):
+
+- On a subdomain, `/x` is served from `/<folder>/x`. Paths that already start with `/<folder>` pass through, because the apps' exported pages link to them that way.
+- Shared files (`/site.css`, `/img/…`, `/home-badge.js`) not found in the folder come from the site root.
+- The Worker runs before the static files (`run_worker_first: true`); otherwise `blogs.techswitch.in/` would get the home page.
+- Kept on techswitch.in, not redirected: `/wealthily/api/*`, which the Wealthily phone apps call by full address. In CVTuner's Worker, `/cvtuner/api/*` also stays. Zerodha logins returning to `techswitch.in/wealthily/?kite-return` or `techswitch.in/equity/callback` are forwarded with their query string, so nobody has to edit their Kite app.
+- Add an app: put it in `public/<folder>/`, add its host to `APPS` in `src/worker.js`, and add a `custom_domain` route in `wrangler.jsonc`.
+
+Browser storage belongs to an origin, so things the apps saved in a visitor's browser on `techswitch.in` (CVTuner profiles, Workout Splits plans, Wealthily data) don't show up on the subdomains.
+
+## Home link on the apps
+
+`public/home-badge.js` draws a small TechSwitch mark, fixed in a corner, that links to techswitch.in. Each app keeps its own navigation. It lives in a shadow root, so it doesn't pick up the app's styles, and it lifts itself above an app's fixed bottom bar on phones. Add it with one line before `</body>` (or in `<head>` with `defer`). Apps served by this repo can use `/home-badge.js`; proxied apps (CVTuner, Equity) need the full address, since there `/home-badge.js` would reach the app:
 
 ```html
-<script src="/home-badge.js" defer></script>
+<script src="https://techswitch.in/home-badge.js" defer></script>
 ```
 
 `data-position="bottom-right"` (or `top-left`, `top-right`) moves it off an app's own controls.
 
-- `/oursociety/`: already added to every exported page, at `bottom-right`. Re-add it after a new export from the `oursociety` repo.
-- `/wealthily/`: `npm run sync:wealthily` copies the static app from a `wealthily` checkout (default `../wealthily`, else `../finadvizor`; repo `Mr-Saikiran/wealthily`) and adds the line. Run it after each change there, then commit `public/wealthily`. The old `/finadvizor/` paths redirect to `/wealthily/` (in `scripts/build-blog.mjs`).
-- `/splits/`: `npm run sync:splits` copies the static app from a `workout-splits` checkout (default `../workout-splits`, repo `Mr-Saikiran/workout-splits`) and adds the line. Run it after each change there, then commit `public/splits`.
-- `/cvtuner` (Worker `cvtuner`, repo `Mr-Saikiran/cvtuner`, `deploy/cloudflare/worker.js`) and `/equity` (Worker `techswitch-equity`, repo `Mr-Saikiran/agentic-zerodha`, `deploy/cloudflare-worker.js`): their proxy Workers add the line to every HTML page with `HTMLRewriter`, so neither app needs a rebuild.
-- `/upihub/` and the blog use the home page's nav, where the mark beside the wordmark is the home link.
+- OurSociety: already in every exported page, at `bottom-right`. Re-add it after a new export from the `oursociety` repo.
+- Wealthily: `npm run sync:wealthily` copies the static app from a `wealthily` checkout (default `../wealthily`, else `../finadvizor`; repo `Mr-Saikiran/wealthily`) and adds the line. Run it after each change there, then commit `public/wealthily`.
+- Workout Splits: `npm run sync:splits` copies the static app from a `workout-splits` checkout (default `../workout-splits`, repo `Mr-Saikiran/workout-splits`) and adds the line. Run it after each change there, then commit `public/splits`.
+- CVTuner and Equity: their proxy Workers add the line to every HTML page with `HTMLRewriter`.
+- UPI Hub and the blog use the home page's nav, where the mark beside the wordmark is the home link.
 
 ## Work banners
 

@@ -11,7 +11,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/wealthily/api/*", "/finadvizor/api/*"],
+    "run_worker_first": true,
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
@@ -21,7 +21,13 @@
       "workers_dev": false,
       "routes": [
         { "pattern": "techswitch.in", "custom_domain": true },
-        { "pattern": "www.techswitch.in", "custom_domain": true }
+        { "pattern": "www.techswitch.in", "custom_domain": true },
+        { "pattern": "blogs.techswitch.in", "custom_domain": true },
+        { "pattern": "bestsplits.techswitch.in", "custom_domain": true },
+        { "pattern": "wealthily.techswitch.in", "custom_domain": true },
+        { "pattern": "finadvizor.techswitch.in", "custom_domain": true },
+        { "pattern": "oursociety.techswitch.in", "custom_domain": true },
+        { "pattern": "upihub.techswitch.in", "custom_domain": true }
       ]
     }
   }
