@@ -45,15 +45,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy
-      - name: Check the live UPI Hub and Wealthily pages
+      - name: Check the live app subdomains
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          for page in upihub wealthily; do
-            ok=
+          # each app answers on its subdomain, and the old techswitch.in/<folder>/ path redirects there
+          for app in blogs:blogs bestsplits:splits wealthily:wealthily oursociety:oursociety upihub:upihub; do
+            host=${app%%:*}; folder=${app#*:}; ok=
             for i in 1 2 3 4 5 6; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' "https://techswitch.in/$page/" || true)
-              [ "$code" = 200 ] && { echo "https://techswitch.in/$page/ is live"; ok=1; break; }
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host.techswitch.in/" || true)
+              moved=$(curl -s -o /dev/null -w '%{redirect_url}' "https://techswitch.in/$folder/" || true)
+              [ "$code" = 200 ] && [ "$moved" = "https://$host.techswitch.in/" ] && { echo "https://$host.techswitch.in/ is live"; ok=1; break; }
               sleep 10
             done
-            [ -n "$ok" ] || { echo "::error::https://techswitch.in/$page/ returned $code after deploy"; exit 1; }
+            [ -n "$ok" ] || { echo "::error::https://$host.techswitch.in/ returned $code; techswitch.in/$folder/ redirects to '$moved'"; exit 1; }
           done
+          # the Wealthily phone apps call this path on techswitch.in by full address
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://techswitch.in/wealthily/api/nav?isin=" || true)
+          [ "$code" = 200 ] || { echo "::error::techswitch.in/wealthily/api/nav returned $code"; exit 1; }
