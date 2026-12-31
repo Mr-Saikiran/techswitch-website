@@ -44,6 +44,9 @@ const tags = (xml, name) => [...xml.matchAll(new RegExp(`<${name}(?:\\s[^>]*)?>(
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// a short code such as CCAR-F must not break at its hyphen when a title wraps
+const heading = (s) => esc(s).replace(/\b[A-Z0-9]+-[A-Z0-9]{1,3}\b/g, '<span class="nb">$&</span>');
+
 function parse(xml) {
   return xml.split('<item>').slice(1).map((chunk) => {
     const item = chunk.split('</item>')[0];
@@ -146,7 +149,7 @@ function indexPage(posts) {
   const rows = posts.map((p, i) => `      <li class="feed__row${i === 0 ? ' feed__row--lead' : ''}">
         ${i === 0 ? cover(p, 'cover', true) : ''}
         <time datetime="${iso(p.date)}">${day(p.date)}</time>
-        <h2><a href="/${p.slug}/">${esc(p.title)}</a></h2>
+        <h2><a href="/${p.slug}/">${heading(p.title)}</a></h2>
         <p class="feed__brief">${esc(p.brief)}</p>
         <p class="feed__min">${p.minutes} min read</p>
       </li>`).join('\n');
@@ -177,7 +180,7 @@ function postPage(p) {
     body: `  <article class="container article">
     <header class="article__head">
       <a class="link" href="/">all posts</a>
-      <h1>${esc(p.title)}</h1>
+      <h1>${heading(p.title)}</h1>
       <div class="article__meta">
         <time datetime="${iso(p.date)}">${day(p.date)}</time>
         <span>${p.minutes} min read</span>
@@ -209,7 +212,7 @@ function homeCards(posts) {
         ${cover(lead, 'feature__cover', false)}
         <div class="feature__text">
           <time datetime="${iso(lead.date)}">${day(lead.date)}</time>
-          <h3><a class="feature__link" href="${BLOG}/${lead.slug}/">${esc(lead.title)}</a></h3>
+          <h3><a class="feature__link" href="${BLOG}/${lead.slug}/">${heading(lead.title)}</a></h3>
           ${lead.brief ? `<p>${esc(lead.brief)}</p>` : ''}
           <p class="feature__min">${lead.minutes} min read</p>
         </div>
@@ -218,7 +221,7 @@ function homeCards(posts) {
 ${rest.map((p) => `        <li class="post-card">
           ${cover(p, 'cover', false)}
           <time datetime="${iso(p.date)}">${day(p.date)}</time>
-          <h3><a href="${BLOG}/${p.slug}/">${esc(p.title)}</a></h3>
+          <h3><a href="${BLOG}/${p.slug}/">${heading(p.title)}</a></h3>
         </li>`).join('\n')}
       </ol>
     </div>`;

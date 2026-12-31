@@ -78,14 +78,6 @@ npm run deploy
 
 A post can also live in this repo as `content/posts/<slug>.html`: a JSON comment with the title, brief, date and tags, then the post's HTML body. See `content/posts/claude-ccar-f-certification-sample-questions.html`. `npm run build` merges these posts with the feed. A local post wins over a feed post with the same slug. The quiz cards (`.quiz`, with the answer in a `<details>`) are styled in `site.css`.
 
-## Still to fill in
-
-- **UPI Hub screens:** the three phone screens in the UPI Hub section are built in HTML because the app could not be run here. To swap in real screenshots (1080 × 2160 or similar 1:2 portrait), add this before `</body>` in `public/index.html`:
-
-  ```html
-  <script>hallmarkSlots({ 'upihub-scan': '/img/upihub-scan.png', 'upihub-pick': '/img/upihub-pick.png', 'upihub-pay': '/img/upihub-pay.png' })</script>
-  ```
-
 ## Deploying from GitHub
 
 `.github/workflows/deploy.yml` runs `npm run deploy` on every push to `master`
@@ -102,7 +94,7 @@ Without them the workflow only builds and warns. Deploying by hand with
 
 ## UPI Hub page
 
-`/upihub/` links the APK straight from the UPI Hub GitHub release, so no binary lives in this repo. For a new version, update the version, file name, download URL and SHA-256 in `public/upihub/index.html` (the SHA-256 is in the release's `SHA256SUMS`). The iPhone card links the unsigned preview IPA on the same release (SHA-256 in `SHA256SUMS-ios`); swap it for a TestFlight or App Store link once the app is signed. The nav and footer there are copies of the home page's; the blog build does not refresh them.
+`/upihub/` links the APK straight from the UPI Hub GitHub release, so no binary lives in this repo. For a new version, update the version, file name, download URL and SHA-256 in `public/upihub/index.html` (the SHA-256 is in the release's `SHA256SUMS`). The iPhone card links the unsigned preview IPA on the same release (SHA-256 in `SHA256SUMS-ios`); swap it for a TestFlight or App Store link once the app is signed. The demo screens (`public/img/upihub-*.webp`, 923 × 2000) are the app tests' own renders: download the `reports-and-screenshots` artifact of the release's Android run and convert `12-picker`, `02-home-scanning`, `05-chooser-enter-amount` and `08-manage-apps`. The nav and footer there are copies of the home page's; the blog build does not refresh them.
 
 ## App subdomains
 
